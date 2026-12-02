@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сарыкемердегі ағылшынша маңдайшалар</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#00A3C4;--sky2:#007F9A;--gold:#FEC50C;--navy:#0B2A3A;--paper:#F5FAFB;--soft:#4B6875;--line:#D3EAF0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:16px/1.5 Inter,system-ui,sans-serif;color:var(--navy);background:var(--paper);display:flex;flex-direction:column}
+h1,h2{font-family:Montserrat,Inter,sans-serif;margin:0}
+header{background:linear-gradient(150deg,var(--sky),var(--sky2));color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;position:relative;overflow:hidden}
+header .sun{position:absolute;right:-40px;top:-40px;width:130px;height:130px;opacity:.9;pointer-events:none}
+header h1{font-size:clamp(18px,2.4vw,26px);line-height:1.15;font-weight:800;max-width:24ch}
+header .stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.18);border-radius:12px;padding:4px 12px;font-size:13px}
+.stat b{font:800 18px Montserrat,sans-serif;margin-right:4px}
+.stat.g{background:var(--gold);color:var(--navy)}
+.filters{display:flex;gap:6px;margin-left:auto;margin-right:90px;flex-wrap:wrap}
+.filters button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:rgba(255,255,255,.92);color:var(--navy);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--navy);color:#fff}
+.filters #f-key[aria-pressed=true]{background:var(--gold);color:var(--navy)}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:0}
+#map{height:100%;min-height:420px}
+aside{background:#fff;border-left:1px solid var(--line);overflow:auto}
+.sign{background:var(--navy);color:#fff;padding:20px 22px;position:relative}
+.sign.k{background:var(--gold);color:var(--navy)}
+.sign small{font-size:12px;font-weight:600;opacity:.85}
+.sign h2{font-size:30px;line-height:1.1;margin-top:4px;padding-right:56px;word-break:break-word}
+.sign .no{position:absolute;right:18px;top:18px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:800 18px Montserrat,sans-serif;background:var(--navy);color:var(--gold)}
+.sign:not(.k) .no{background:var(--sky);color:#fff}
+.photo{aspect-ratio:16/10;background:#E3F3F7;display:grid;place-items:center;color:var(--sky2);font-size:14px}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.cb{padding:18px 22px}
+.mean{background:#FFF6D1;border-radius:14px;padding:12px 14px;font-size:18px;font-weight:600}
+.mean small,.f small{display:block;font-size:12px;font-weight:600;color:var(--sky2);margin-bottom:2px}
+.f{margin-top:14px}
+.back{margin-top:18px;font:600 14px Inter,sans-serif;border:1px solid var(--line);background:#fff;border-radius:20px;min-height:40px;padding:0 16px;cursor:pointer}
+.lst{padding:16px 18px}
+.lst h3{font:700 15px Inter,sans-serif;margin:14px 0 8px}
+.row{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px 6px;border-radius:10px;cursor:pointer;font:inherit;color:inherit}
+.row:hover,.row:focus-visible{background:#EEF8FB;outline:none}
+.row i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 12px Inter,sans-serif;font-style:normal;background:var(--sky);color:#fff}
+.row.k i{background:var(--navy);color:var(--gold)}
+.row span small{display:block;font-size:12px;color:var(--soft)}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--gold);border:2px solid var(--navy);border-radius:9px;padding:3px 10px 3px 4px;font:700 14px Inter,sans-serif;color:var(--navy);white-space:nowrap;box-shadow:0 3px 8px rgba(11,42,58,.25);transform:translate(-50%,-100%);position:absolute;left:0;top:-10px}
+.tag b{width:22px;height:22px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font:800 11px Montserrat,sans-serif}
+.tag::after{content:"";position:absolute;left:50%;bottom:-10px;width:2px;height:8px;background:var(--navy);transform:translateX(-50%)}
+.kp{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--navy);border:2px solid #fff}
+.far .tag span{display:none}.far .tag{padding:3px}
+.on .tag{outline:3px solid var(--sky);outline-offset:2px}
+.dot{width:24px;height:24px;border-radius:50%;background:var(--sky);border:2px solid #fff;color:#fff;font:800 11px Inter,sans-serif;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.dot.on{background:var(--navy)}
+.clu{width:36px;height:36px;border-radius:50%;background:#fff;border:3px solid var(--sky);color:var(--sky2);font:800 14px Inter,sans-serif;display:grid;place-items:center;box-shadow:0 0 0 6px rgba(0,163,196,.25)}
+.leaflet-div-icon{background:none;border:0}
+.coord{position:absolute;left:10px;bottom:22px;z-index:500;background:#fff;border-radius:10px;padding:6px 10px;font:13px monospace;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;gap:8px;align-items:center}
+.coord button{font:600 12px Inter,sans-serif;border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 8px;cursor:pointer}
+.legend{background:#fff;border-radius:10px;padding:8px 10px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.15);line-height:1.8}
+.legend i{display:inline-block;vertical-align:-3px;margin-right:6px}
+.mapwrap{position:relative;min-height:0}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:60vh auto}aside{border-left:0;border-top:1px solid var(--line)}.filters{margin:0}header .sun{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <svg class="sun" viewBox="0 0 200 200" aria-hidden="true"><g fill="#FEC50C"><circle cx="100" cy="100" r="44"/></g><g fill="#FEC50C" id="rays"></g></svg>
+  <h1>Сарыкемердегі ағылшынша маңдайшалар</h1>
+  <div class="stats" id="stats"></div>
+  <div class="filters" role="group" aria-label="Сүзгі">
+    <button id="f-all" aria-pressed="true">Барлығы</button>
+    <button id="f-key" aria-pressed="false">Ғылыми жоба · 8</button>
+    <button id="f-oth" aria-pressed="false">Басқалары</button>
+  </div>
+</header>
+<main>
+  <div class="mapwrap"><div id="map"></div>
+    <div class="coord" id="coord"><span id="ct"></span><button id="cc">Көшіру</button></div>
+  </div>
+  <aside id="side"></aside>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="data.js"></script>
+<script>
+{
+let rs='';for(let i=0;i<12;i++)rs+=`<path transform="rotate(${i*30} 100 100)" d="M100 22 L107 44 L93 44Z"/>`;document.getElementById('rays').innerHTML=rs;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D=window.PLACES.map((p,i)=>({...p,id:i,no:p.k||i+1}));
+const has=d=>d.lat!=null&&d.lng!=null;
+let sel=null,filt='all';
+
+const map=L.map('map',{zoomControl:true,attributionControl:true});
+const streets=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'&copy; OpenStreetMap, &copy; CARTO'});
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'&copy; Esri'});
+streets.addTo(map);
+L.control.layers({'Карта':streets,'Спутник':sat},null,{position:'topright'}).addTo(map);
+const lg=L.control({position:'bottomright'});lg.onAdd=()=>{const d=L.DomUtil.create('div','legend');d.innerHTML='<div><i style="width:22px;height:14px;border-radius:4px;background:#FEC50C;border:2px solid #0B2A3A"></i>1–8 · ғылыми жоба</div><div><i style="width:14px;height:14px;border-radius:50%;background:#00A3C4"></i>9–32 · басқа орындар</div><div><i style="width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #00A3C4"></i>бірнеше орын</div>';return d};lg.addTo(map);
+
+const keyLayer=L.layerGroup().addTo(map);
+const cluster=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:40,iconCreateFunction:c=>L.divIcon({html:`<div class="clu">${c.getChildCount()}</div>`,className:'',iconSize:[36,36]})}).addTo(map);
+const M={};
+for(const d of D){if(!has(d))continue;
+  if(d.k){M[d.id]=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="kw"><span class="kp"></span><div class="tag"><b>${d.k}</b><span>${esc(d.name)}</span></div></div>`}),zIndexOffset:1000,riseOnHover:true}).on('click',()=>pick(d.id))}
+  else{M[d.id]=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',iconSize:[24,24],html:`<div class="dot">${d.no}</div>`})}).bindTooltip(esc(d.name),{direction:'top',offset:[0,-12]}).on('click',()=>pick(d.id))}}
+function render(){keyLayer.clearLayers();cluster.clearLayers();
+  for(const d of D){if(!M[d.id])continue;if(filt==='key'&&!d.k)continue;if(filt==='other'&&d.k)continue;(d.k?keyLayer:cluster).addLayer(M[d.id])}
+  for(const d of D){const m=M[d.id];if(!m)continue;const el=m.getElement&&m.getElement();if(!el)continue;
+    if(d.k)el.querySelector('.kw').classList.toggle('on',d.id===sel);else{const dt=el.querySelector('.dot');if(dt)dt.classList.toggle('on',d.id===sel)}}
+}
+function fit(){const pts=D.filter(d=>has(d)&&(filt==='all'||(filt==='key'?d.k:!d.k))).map(d=>[d.lat,d.lng]);if(pts.length)map.fitBounds(pts,{padding:[60,60]})}
+map.on('zoomend',()=>document.getElementById('map').classList.toggle('far',map.getZoom()<15));
+
+function side(){const el=document.getElementById('side'),d=D.find(x=>x.id===sel);
+  if(!d){const row=x=>`<button class="row ${x.k?'k':''}" data-id="${x.id}"><i>${x.no}</i><span>${esc(x.name)}<small>${esc(x.cat)} · ${esc(x.addr)}${has(x)?'':' · картада жоқ'}</small></span></button>`;
+    el.innerHTML=`<div class="sign k"><small>Сарыкемер · 2026</small><h2>Маңдайшаны таңдаңыз</h2></div><div class="lst"><h3>Ғылыми жобаға енген 8 орын</h3>${D.filter(x=>x.k).map(row).join('')}<h3>Зерттелген басқа орындар</h3>${D.filter(x=>!x.k).map(row).join('')}</div>`;
+    el.querySelectorAll('.row').forEach(b=>b.onclick=()=>pick(+b.dataset.id,true));return}
+  el.innerHTML=`<div class="sign ${d.k?'k':''}"><small>${d.k?'Ғылыми жоба нысаны':'Зерттелген орын'} · ${esc(d.cat)}</small><h2>${esc(d.name)}</h2><span class="no">${d.no}</span></div>
+  <div class="photo"><img src="photos/${d.no}.jpg" alt="${esc(d.name)} маңдайшасы" onerror="this.replaceWith(document.createTextNode('Маңдайша суреті: photos/${d.no}.jpg'))"></div>
+  <div class="cb"><div class="mean"><small>Атауының мағынасы</small>${esc(d.mean)}</div>
+  <div class="f"><small>Не сатады</small>${esc(d.sells)}</div><div class="f"><small>Мекенжайы</small>${esc(d.addr)}</div>
+  ${has(d)?'':'<p style="color:#4B6875;font-size:14px">Картадағы орны әлі белгіленбеген.</p>'}
+  <button class="back" id="back">← Барлық тізім</button></div>`;
+  document.getElementById('back').onclick=()=>{sel=null;side();render()}}
+function pick(id,fly){sel=id;const d=D.find(x=>x.id===id);if(fly&&has(d)){if(!d.k&&filt==='key')setF('all');if(d.k&&filt==='other')setF('all');map.flyTo([d.lat,d.lng],18,{duration:.8});if(!d.k)cluster.zoomToShowLayer(M[id],()=>{})}side();render()}
+function setF(f){filt=f;for(const[id,v] of [['f-all','all'],['f-key','key'],['f-oth','other']])document.getElementById(id).setAttribute('aria-pressed',f===v);render()}
+document.getElementById('f-all').onclick=()=>{setF('all');fit()};
+document.getElementById('f-key').onclick=()=>{setF('key');fit()};
+document.getElementById('f-oth').onclick=()=>{setF('other');fit()};
+document.getElementById('stats').innerHTML=`<span class="stat"><b>${D.length}</b>ағылшынша атау</span><span class="stat g"><b>8</b>ғылыми жоба</span>`;
+
+const co=document.getElementById('coord');
+map.on('click',e=>{const t=e.latlng.lat.toFixed(5)+', '+e.latlng.lng.toFixed(5);document.getElementById('ct').textContent=t;co.style.display='flex'});
+document.getElementById('cc').onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('ct').textContent);document.getElementById('cc').textContent='Көшірілді'}catch(e){}};
+map.on('layeradd',()=>{});
+render();fit();side();
+setTimeout(()=>map.invalidateSize(),200);
+}
+</script>
+</body>
+</html>
