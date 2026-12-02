@@ -145,7 +145,7 @@ map.on('click',e=>{const t=e.latlng.lat.toFixed(5)+', '+e.latlng.lng.toFixed(5);
 document.getElementById('cc').onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('ct').textContent);document.getElementById('cc').textContent='Көшірілді'}catch(e){}};
 map.on('layeradd',()=>{});
 render();fit();side();setTimeout(declutter,300);
-setTimeout(()=>map.invalidateSize(),200);
+setTimeout(()=>{map.invalidateSize();fit()},250);window.addEventListener("resize",()=>map.invalidateSize());
 }
 </script>
 </body>
