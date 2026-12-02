@@ -94,9 +94,9 @@ const D=window.PLACES.map((p,i)=>({...p,id:i,no:p.k||i+1}));
 const has=d=>d.lat!=null&&d.lng!=null;
 let sel=null,filt='all';
 
-const map=L.map('map',{zoomControl:true,attributionControl:true});
+const map=L.map('map',{zoomControl:true,attributionControl:true,maxZoom:19});
 const streets=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
-const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'&copy; Esri'});
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:17,attribution:'&copy; Esri, Maxar'});
 streets.addTo(map);
 L.control.layers({'Карта':streets,'Спутник':sat},null,{position:'topright'}).addTo(map);
 const lg=L.control({position:'bottomright'});lg.onAdd=()=>{const d=L.DomUtil.create('div','legend');d.innerHTML='<div><i style="width:22px;height:14px;border-radius:4px;background:#FEC50C;border:2px solid #0B2A3A"></i>1–8 · ғылыми жоба</div><div><i style="width:14px;height:14px;border-radius:50%;background:#00A3C4"></i>9–32 · басқа орындар</div><div><i style="width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #00A3C4"></i>бірнеше орын</div>';return d};lg.addTo(map);
@@ -130,7 +130,7 @@ function side(){const el=document.getElementById('side'),d=D.find(x=>x.id===sel)
   ${has(d)?'':'<p style="color:#4B6875;font-size:14px">Картадағы орны әлі белгіленбеген.</p>'}
   <button class="back" id="back">← Барлық тізім</button></div>`;
   document.getElementById('back').onclick=()=>{sel=null;side();render()}}
-function pick(id,fly){sel=id;const d=D.find(x=>x.id===id);if(fly&&has(d)){if(!d.k&&filt==='key')setF('all');if(d.k&&filt==='other')setF('all');map.flyTo([d.lat,d.lng],18,{duration:.8});if(!d.k)cluster.zoomToShowLayer(M[id],()=>{})}side();render()}
+function pick(id,fly){sel=id;const d=D.find(x=>x.id===id);if(fly&&has(d)){if(!d.k&&filt==='key')setF('all');if(d.k&&filt==='other')setF('all');map.flyTo([d.lat,d.lng],17,{duration:.8});if(!d.k)cluster.zoomToShowLayer(M[id],()=>{})}side();render()}
 function setF(f){filt=f;for(const[id,v] of [['f-all','all'],['f-key','key'],['f-oth','other']])document.getElementById(id).setAttribute('aria-pressed',f===v);render()}
 document.getElementById('f-all').onclick=()=>{setF('all');fit()};
 document.getElementById('f-key').onclick=()=>{setF('key');fit()};
