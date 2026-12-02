@@ -11,12 +11,13 @@
 <style>
 :root{--sky:#00A3C4;--sky2:#007F9A;--gold:#FEC50C;--navy:#0B2A3A;--paper:#F5FAFB;--soft:#4B6875;--line:#D3EAF0}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%}
+html,body{margin:0;height:100%;overflow:hidden}
+body{height:100vh;height:100dvh}
 body{font:16px/1.5 Inter,system-ui,sans-serif;color:var(--navy);background:var(--paper);display:flex;flex-direction:column}
 h1,h2{font-family:Montserrat,Inter,sans-serif;margin:0}
 header{background:linear-gradient(150deg,var(--sky),var(--sky2));color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;position:relative;overflow:hidden}
 header .sun{position:absolute;right:-40px;top:-40px;width:130px;height:130px;opacity:.9;pointer-events:none}
-header h1{font-size:clamp(18px,2.4vw,26px);line-height:1.15;font-weight:800;max-width:30ch}
+header h1{font-size:clamp(18px,2vw,24px);line-height:1.15;font-weight:800;max-width:40ch}
 header .stats{display:flex;gap:8px;flex-wrap:wrap}
 .stat{background:rgba(255,255,255,.18);border-radius:12px;padding:4px 12px;font-size:13px}
 .stat b{font:800 18px Montserrat,sans-serif;margin-right:4px}
@@ -26,8 +27,9 @@ header .stats{display:flex;gap:8px;flex-wrap:wrap}
 .filters button[aria-pressed=true]{background:var(--navy);color:#fff}
 .filters #f-key[aria-pressed=true]{background:var(--gold);color:var(--navy)}
 main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:0}
-#map{height:100%;min-height:420px}
-aside{background:#fff;border-left:1px solid var(--line);overflow:auto}
+#map{height:100%;min-height:0}
+.mapwrap{min-height:0;height:100%}
+aside{background:#fff;border-left:1px solid var(--line);overflow:auto;min-height:0}
 .sign{background:var(--navy);color:#fff;padding:20px 22px;position:relative}
 .sign.k{background:var(--gold);color:var(--navy)}
 .sign small{font-size:12px;font-weight:600;opacity:.85}
@@ -61,12 +63,26 @@ aside{background:#fff;border-left:1px solid var(--line);overflow:auto}
 .dot.on{background:var(--navy)}
 .clu{width:36px;height:36px;border-radius:50%;background:#fff;border:3px solid var(--sky);color:var(--sky2);font:800 14px Inter,sans-serif;display:grid;place-items:center;box-shadow:0 0 0 6px rgba(0,163,196,.25)}
 .leaflet-div-icon{background:none;border:0}
+.nm{background:#fff;border:0;border-radius:6px;padding:1px 6px;font:600 11px Inter,sans-serif;color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.nm::before{display:none}
+#map:not(.near) .nm{display:none}
 .coord{position:absolute;left:10px;bottom:22px;z-index:500;background:#fff;border-radius:10px;padding:6px 10px;font:13px monospace;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;gap:8px;align-items:center}
 .coord button{font:600 12px Inter,sans-serif;border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 8px;cursor:pointer}
 .legend{background:#fff;border-radius:10px;padding:8px 10px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.15);line-height:1.8}
 .legend i{display:inline-block;vertical-align:-3px;margin-right:6px}
 .mapwrap{position:relative;min-height:0}
-@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:60vh auto}aside{border-left:0;border-top:1px solid var(--line)}.filters{margin:0}header .sun{display:none}}
+@media(max-width:820px){
+ main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 38%}
+ aside{border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.12);position:relative;z-index:500}
+ header{padding:10px 12px;gap:8px}header .sun,header .stats{display:none}
+ header h1{font-size:17px;max-width:none}header h1 small{font-size:11px!important}
+ .filters{margin:0;flex-wrap:nowrap;overflow-x:auto;width:100%}.filters button{min-height:36px;padding:0 12px;font-size:13px;flex:none}
+ .sign{padding:14px 16px}.sign h2{font-size:22px}.sign .no{width:36px;height:36px;font-size:15px;top:12px}
+ .photo{aspect-ratio:auto;height:120px}.cb{padding:12px 16px}.mean{font-size:15px}.gm iframe{aspect-ratio:16/9}
+ .lst{padding:8px 12px}.lst h3{margin:8px 0 4px}.row{padding:6px 4px}
+ .tag{font-size:12px;padding:2px 8px 2px 3px}.tag b{width:18px;height:18px;font-size:10px}
+ .legend{display:none}
+}
 </style>
 </head>
 <body>
@@ -109,7 +125,7 @@ const cluster=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:4
 const M={};
 for(const d of D){if(!has(d))continue;
   if(d.k){M[d.id]=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="kw"><span class="kp"></span><div class="tag"><b>${d.k}</b><span>${esc(d.name)}</span></div></div>`}),zIndexOffset:1000,riseOnHover:true}).on('click',()=>pick(d.id))}
-  else{M[d.id]=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',iconSize:[24,24],html:`<div class="dot">${d.no}</div>`})}).bindTooltip(esc(d.name),{direction:'top',offset:[0,-12]}).on('click',()=>pick(d.id))}}
+  else{M[d.id]=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',iconSize:[24,24],html:`<div class="dot">${d.no}</div>`})}).bindTooltip(esc(d.name),{permanent:true,direction:'right',offset:[12,0],className:'nm'}).on('click',()=>pick(d.id))}}
 function render(){keyLayer.clearLayers();cluster.clearLayers();
   for(const d of D){if(!M[d.id])continue;if(filt==='key'&&!d.k)continue;if(filt==='other'&&d.k)continue;(d.k?keyLayer:cluster).addLayer(M[d.id])}
   setTimeout(declutter,0);
@@ -120,9 +136,9 @@ function fit(){const pts=D.filter(d=>has(d)&&(filt==='all'||(filt==='key'?d.k:!d
 function declutter(){const box=[];const ks=D.filter(d=>d.k&&M[d.id]&&keyLayer.hasLayer(M[d.id])).map(d=>{const el=M[d.id].getElement(),t=el&&el.querySelector('.tag');if(!t)return null;t.style.top='-10px';t.style.setProperty('--s','8px');const p=map.latLngToContainerPoint([d.lat,d.lng]);return{t,p,w:t.offsetWidth,h:t.offsetHeight}}).filter(Boolean).sort((a,b)=>b.p.y-a.p.y);
  for(const k of ks){let up=10;for(let i=0;i<40;i++){const b=[k.p.x-k.w/2-4,k.p.y-up-k.h-4,k.p.x+k.w/2+4,k.p.y-up];const hit=box.find(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]);if(!hit)break;up+=b[3]-hit[1]+2}
   box.push([k.p.x-k.w/2-4,k.p.y-up-k.h-4,k.p.x+k.w/2+4,k.p.y-up]);k.t.style.top=(-up)+'px';k.t.style.setProperty('--s',(up-2)+'px')}}
-map.on('zoomend',()=>{document.getElementById('map').classList.toggle('far',map.getZoom()<14);setTimeout(declutter,0)});
+map.on('zoomend',()=>{const z=map.getZoom(),me=document.getElementById('map');me.classList.toggle('far',z<13);me.classList.toggle('near',z>=16);setTimeout(declutter,0)});
 
-function side(){const el=document.getElementById('side'),d=D.find(x=>x.id===sel);
+function side(){const el=document.getElementById('side'),d=D.find(x=>x.id===sel);el.scrollTop=0;
   if(!d){const row=x=>`<button class="row ${x.k?'k':''}" data-id="${x.id}"><i>${x.no}</i><span>${esc(x.name)}<small>${esc(x.cat)} · ${esc(x.addr)}${has(x)?'':' · картада жоқ'}</small></span></button>`;
     el.innerHTML=`<div class="sign k"><small>Сарыкемер · 2026</small><h2>Орынды таңдаңыз</h2></div><div class="lst"><h3>Ғылыми жобаға енген 8 орын</h3>${D.filter(x=>x.k).map(row).join('')}<h3>Зерттелген басқа орындар</h3>${D.filter(x=>!x.k).map(row).join('')}</div>`;
     el.querySelectorAll('.row').forEach(b=>b.onclick=()=>pick(+b.dataset.id,true));return}
