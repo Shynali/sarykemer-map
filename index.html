@@ -97,7 +97,7 @@ const D=window.PLACES.map((p,i)=>({...p,id:i,no:p.k||i+1}));
 const has=d=>d.lat!=null&&d.lng!=null;
 let sel=null,filt='all';
 
-const map=L.map('map',{zoomControl:true,attributionControl:true,maxZoom:19});
+const map=L.map('map',{zoomControl:true,attributionControl:true,maxZoom:19});window.skmMap=map;
 const streets=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
 const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:17,attribution:'&copy; Esri, Maxar'});
 streets.addTo(map);
