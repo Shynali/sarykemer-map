@@ -50,7 +50,7 @@ aside{background:#fff;border-left:1px solid var(--line);overflow:auto}
 .row span small{display:block;font-size:12px;color:var(--soft)}
 .tag{display:inline-flex;align-items:center;gap:6px;background:var(--gold);border:2px solid var(--navy);border-radius:9px;padding:3px 10px 3px 4px;font:700 14px Inter,sans-serif;color:var(--navy);white-space:nowrap;box-shadow:0 3px 8px rgba(11,42,58,.25);transform:translate(-50%,-100%);position:absolute;left:0;top:-10px}
 .tag b{width:22px;height:22px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font:800 11px Montserrat,sans-serif}
-.tag::after{content:"";position:absolute;left:50%;bottom:-10px;width:2px;height:8px;background:var(--navy);transform:translateX(-50%)}
+.tag::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:var(--s,8px);background:var(--navy);transform:translateX(-50%)}
 .kp{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--navy);border:2px solid #fff}
 .far .tag span{display:none}.far .tag{padding:3px}
 .on .tag{outline:3px solid var(--sky);outline-offset:2px}
@@ -95,7 +95,7 @@ const has=d=>d.lat!=null&&d.lng!=null;
 let sel=null,filt='all';
 
 const map=L.map('map',{zoomControl:true,attributionControl:true});
-const streets=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'&copy; OpenStreetMap, &copy; CARTO'});
+const streets=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
 const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'&copy; Esri'});
 streets.addTo(map);
 L.control.layers({'Карта':streets,'Спутник':sat},null,{position:'topright'}).addTo(map);
@@ -109,11 +109,15 @@ for(const d of D){if(!has(d))continue;
   else{M[d.id]=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',iconSize:[24,24],html:`<div class="dot">${d.no}</div>`})}).bindTooltip(esc(d.name),{direction:'top',offset:[0,-12]}).on('click',()=>pick(d.id))}}
 function render(){keyLayer.clearLayers();cluster.clearLayers();
   for(const d of D){if(!M[d.id])continue;if(filt==='key'&&!d.k)continue;if(filt==='other'&&d.k)continue;(d.k?keyLayer:cluster).addLayer(M[d.id])}
+  setTimeout(declutter,0);
   for(const d of D){const m=M[d.id];if(!m)continue;const el=m.getElement&&m.getElement();if(!el)continue;
     if(d.k)el.querySelector('.kw').classList.toggle('on',d.id===sel);else{const dt=el.querySelector('.dot');if(dt)dt.classList.toggle('on',d.id===sel)}}
 }
 function fit(){const pts=D.filter(d=>has(d)&&(filt==='all'||(filt==='key'?d.k:!d.k))).map(d=>[d.lat,d.lng]);if(pts.length)map.fitBounds(pts,{padding:[60,60]})}
-map.on('zoomend',()=>document.getElementById('map').classList.toggle('far',map.getZoom()<15));
+function declutter(){const box=[];const ks=D.filter(d=>d.k&&M[d.id]&&keyLayer.hasLayer(M[d.id])).map(d=>{const el=M[d.id].getElement(),t=el&&el.querySelector('.tag');if(!t)return null;t.style.top='-10px';t.style.setProperty('--s','8px');const p=map.latLngToContainerPoint([d.lat,d.lng]);return{t,p,w:t.offsetWidth,h:t.offsetHeight}}).filter(Boolean).sort((a,b)=>b.p.y-a.p.y);
+ for(const k of ks){let up=10;for(let i=0;i<40;i++){const b=[k.p.x-k.w/2-4,k.p.y-up-k.h-4,k.p.x+k.w/2+4,k.p.y-up];const hit=box.find(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]);if(!hit)break;up+=b[3]-hit[1]+2}
+  box.push([k.p.x-k.w/2-4,k.p.y-up-k.h-4,k.p.x+k.w/2+4,k.p.y-up]);k.t.style.top=(-up)+'px';k.t.style.setProperty('--s',(up-2)+'px')}}
+map.on('zoomend',()=>{document.getElementById('map').classList.toggle('far',map.getZoom()<14);setTimeout(declutter,0)});
 
 function side(){const el=document.getElementById('side'),d=D.find(x=>x.id===sel);
   if(!d){const row=x=>`<button class="row ${x.k?'k':''}" data-id="${x.id}"><i>${x.no}</i><span>${esc(x.name)}<small>${esc(x.cat)} · ${esc(x.addr)}${has(x)?'':' · картада жоқ'}</small></span></button>`;
@@ -137,7 +141,7 @@ const co=document.getElementById('coord');
 map.on('click',e=>{const t=e.latlng.lat.toFixed(5)+', '+e.latlng.lng.toFixed(5);document.getElementById('ct').textContent=t;co.style.display='flex'});
 document.getElementById('cc').onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('ct').textContent);document.getElementById('cc').textContent='Көшірілді'}catch(e){}};
 map.on('layeradd',()=>{});
-render();fit();side();
+render();fit();side();setTimeout(declutter,300);
 setTimeout(()=>map.invalidateSize(),200);
 }
 </script>

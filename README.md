@@ -4,7 +4,7 @@
 
 ## Файлдар
 
-- `index.html` — карта мен бет (Leaflet, OpenStreetMap / CARTO, Esri спутнигі).
+- `index.html` — карта мен бет (Leaflet, OpenStreetMap, Esri спутнигі).
 - `data.js` — барлық орындардың тізімі: атауы, мағынасы, не сатады, мекенжайы, координатасы.
 - `photos/` — маңдайша суреттері. Атауы орынның нөмірімен бірдей: `1.jpg` … `32.jpg`.
 
@@ -17,4 +17,4 @@
 
 Settings → Pages → Source: `Deploy from a branch` → Branch: `main`, қалта: `/ (root)` → Save. Бір-екі минуттан кейін сайт `https://<логин>.github.io/<репо-аты>/` мекенжайында ашылады.
 
-Дереккөздер: 2GIS, Google Maps (2026 жылғы желтоқсан). Карта: © OpenStreetMap, © CARTO, © Esri.
+Дереккөздер: 2GIS, Google Maps (2026 жылғы желтоқсан). Карта: © OpenStreetMap, © Esri.
