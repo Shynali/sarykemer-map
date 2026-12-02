@@ -40,6 +40,9 @@ aside{background:#fff;border-left:1px solid var(--line);overflow:auto}
 .mean{background:#FFF6D1;border-radius:14px;padding:12px 14px;font-size:18px;font-weight:600}
 .mean small,.f small{display:block;font-size:12px;font-weight:600;color:var(--sky2);margin-bottom:2px}
 .f{margin-top:14px}
+.gm{margin-top:16px}.gm small{display:block;font-size:12px;font-weight:600;color:var(--sky2);margin-bottom:6px}
+.gm iframe{width:100%;aspect-ratio:4/3;border:0;border-radius:12px;display:block;background:#E3F3F7}
+.gbtn{display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:0 14px;border-radius:20px;background:var(--navy);color:#fff;font:600 14px Inter,sans-serif;text-decoration:none}
 .back{margin-top:18px;font:600 14px Inter,sans-serif;border:1px solid var(--line);background:#fff;border-radius:20px;min-height:40px;padding:0 16px;cursor:pointer}
 .lst{padding:16px 18px}
 .lst h3{font:700 15px Inter,sans-serif;margin:14px 0 8px}
@@ -127,7 +130,7 @@ function side(){const el=document.getElementById('side'),d=D.find(x=>x.id===sel)
   <div class="photo"><img src="photos/${d.no}.jpg" alt="${esc(d.name)} маңдайшасы" onerror="this.replaceWith(document.createTextNode('Маңдайша суреті: photos/${d.no}.jpg'))"></div>
   <div class="cb"><div class="mean"><small>Атауының мағынасы</small>${esc(d.mean)}</div>
   <div class="f"><small>Не сатады</small>${esc(d.sells)}</div><div class="f"><small>Мекенжайы</small>${esc(d.addr)}</div>
-  ${has(d)?'':'<p style="color:#4B6875;font-size:14px">Картадағы орны әлі белгіленбеген.</p>'}
+  ${has(d)?`<div class="gm"><small>Google картасында</small><iframe title="${esc(d.name)} — Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${d.lat},${d.lng}&t=k&z=18&output=embed"></iframe><a class="gbtn" href="https://www.google.com/maps/search/?api=1&query=${d.lat},${d.lng}" target="_blank" rel="noopener">Google Maps-та ашу ↗</a></div>`:'<p style="color:#4B6875;font-size:14px">Картадағы орны әлі белгіленбеген.</p>'}
   <button class="back" id="back">← Барлық тізім</button></div>`;
   document.getElementById('back').onclick=()=>{sel=null;side();render()}}
 function pick(id,fly){sel=id;const d=D.find(x=>x.id===id);if(fly&&has(d)){if(!d.k&&filt==='key')setF('all');if(d.k&&filt==='other')setF('all');map.flyTo([d.lat,d.lng],17,{duration:.8});if(!d.k)cluster.zoomToShowLayer(M[id],()=>{})}side();render()}
