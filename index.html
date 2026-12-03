@@ -29,7 +29,15 @@ header .stats{display:flex;gap:8px;flex-wrap:wrap}
 main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:0}
 #map{height:100%;min-height:0}
 .mapwrap{min-height:0;height:100%}
-aside{background:#fff;border-left:1px solid var(--line);overflow:auto;min-height:0}
+aside{background:#fff;border-left:1px solid var(--line);overflow:auto;min-height:0;scrollbar-width:none}
+aside::-webkit-scrollbar{display:none}
+.lst.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 6px;align-content:start}
+.lst.g2 h3{grid-column:1/-1}
+.lst.g2 .row{padding:5px 4px;font-size:14px;line-height:1.25}
+.lst.g2 .row small{display:none}
+.lst.g2 .row i{width:22px;height:22px;font-size:11px}
+.photo.c{aspect-ratio:auto;height:min(30vh,240px)}
+.cardbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.cardbtns .back{margin-top:0}
 .sign{background:var(--navy);color:#fff;padding:20px 22px;position:relative}
 .sign.k{background:var(--gold);color:var(--navy)}
 .sign small{font-size:12px;font-weight:600;opacity:.85}
@@ -98,6 +106,19 @@ aside{background:#fff;border-left:1px solid var(--line);overflow:auto;min-height
  .tag{font-size:12px;padding:2px 8px 2px 3px}.tag b{width:18px;height:18px;font-size:10px}
  .legend{display:none}
 }
+
+@media(min-width:821px){
+ header{padding:8px 20px!important;gap:6px 18px!important}
+ header h1{font-size:20px!important;max-width:none!important}
+ header .sun{width:90px!important;height:90px!important;right:-28px!important;top:-28px!important}
+ .filters button{min-height:34px!important;font-size:13px!important}
+ .sign{padding:12px 18px}.sign h2{font-size:22px;padding-right:46px}.sign .no{width:36px;height:36px;font-size:15px;top:12px}
+ .lst{padding:6px 12px}.lst h3{margin:6px 0 2px;font-size:13px}
+ .row{padding:4px 6px}.row span small{font-size:11.5px}
+ .lst.g2 .row{padding:3px 4px;font-size:13px}
+ .photo.c{height:min(26vh,200px)}
+ .cb{padding:10px 18px}.mean{font-size:16px;padding:8px 12px}.f{margin-top:8px;font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -156,14 +177,13 @@ map.on('zoomend',()=>{const z=map.getZoom(),me=document.getElementById('map');me
 
 function side(){const el=document.getElementById('side'),d=D.find(x=>x.id===sel);el.scrollTop=0;
   if(!d){const row=x=>`<button class="row ${x.k?'k':''}" data-id="${x.id}"><i>${x.no}</i><span>${esc(x.name)}<small>${esc(x.cat)} · ${esc(x.addr)}${has(x)?'':' · картада жоқ'}</small></span></button>`;
-    el.innerHTML=`<div class="sign k"><small>Сарыкемер · 2026</small><h2>Орынды таңдаңыз</h2></div><div class="lst">${filt!=='other'?`<h3>8 негізгі орын</h3>${D.filter(x=>x.k).map(row).join('')}`:''}${filt!=='key'?`<h3>Зерттелген басқа орындар (24)</h3>${D.filter(x=>!x.k).map(row).join('')}`:''}</div>`;
+    el.innerHTML=`<div class="sign k"><small>Сарыкемер · 2026</small><h2>Орынды таңдаңыз</h2></div><div class="lst ${filt==='key'?'':'g2'}">${filt!=='other'?`<h3>8 негізгі орын</h3>${D.filter(x=>x.k).map(row).join('')}`:''}${filt!=='key'?`<h3>Зерттелген басқа орындар (24)</h3>${D.filter(x=>!x.k).map(row).join('')}`:''}</div>`;
     el.querySelectorAll('.row').forEach(b=>b.onclick=()=>pick(+b.dataset.id,true));return}
   el.innerHTML=`<div class="sign ${d.k?'k':''}"><small>${d.k?'Негізгі орын':'Зерттелген орын'} · ${esc(d.cat)}</small><h2>${esc(d.name)}</h2><span class="no">${d.no}</span></div>
-  ${[1,2,3,4,5,6,7,8].includes(d.k)?`<div class="photo"><img src="photos/${d.k}.jpg?v=2" alt="${esc(d.name)} суреті" onerror="this.parentNode.remove()"><span class="pcr">Фото: 2GIS</span></div>`:''}
+  ${[1,2,3,4,5,6,7,8].includes(d.k)?`<div class="photo c"><img src="photos/${d.k}.jpg?v=2" alt="${esc(d.name)} суреті" onerror="this.parentNode.remove()"><span class="pcr">Фото: 2GIS</span></div>`:''}
   <div class="cb"><div class="mean"><small>Атауының мағынасы</small>${esc(d.mean)}</div>
   <div class="f"><small>Не сатады</small>${esc(d.sells)}</div><div class="f"><small>Мекенжайы</small>${esc(d.addr)}</div>
-  ${has(d)?`<div class="gm"><small>Google картасында</small><iframe title="${esc(d.name)} — Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${d.lat},${d.lng}&t=k&z=18&output=embed"></iframe><a class="gbtn" href="https://www.google.com/maps/search/?api=1&query=${d.lat},${d.lng}" target="_blank" rel="noopener">Google Maps-та ашу ↗</a></div>`:'<p style="color:#4B6875;font-size:14px">Картадағы орны әлі белгіленбеген.</p>'}
-  <button class="tomap" id="tomap">🗺 Картада көрсету</button><button class="back" id="back">← Барлық тізім</button></div>`;
+<div class="cardbtns">${has(d)?`<a class="gbtn" style="margin-top:0" href="https://www.google.com/maps/search/?api=1&query=${d.lat},${d.lng}" target="_blank" rel="noopener">Google Maps-та ашу ↗</a>`:''}<button class="tomap" id="tomap">🗺 Картада көрсету</button><button class="back" id="back">← Барлық тізім</button></div></div>`;
   document.getElementById('back').onclick=()=>{sel=null;side();render()};document.getElementById('tomap').onclick=()=>{view('map');pick(d.id,true)}}
 const mob=()=>innerWidth<820;
 function view(v){document.body.classList.toggle('v-map',v==='map');document.body.classList.toggle('v-list',v==='list');document.getElementById('t-map').setAttribute('aria-pressed',v==='map');document.getElementById('t-list').setAttribute('aria-pressed',v==='list');if(v==='map')setTimeout(()=>{map.invalidateSize();declutter()},50)}
