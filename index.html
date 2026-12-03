@@ -63,6 +63,10 @@ aside{background:#fff;border-left:1px solid var(--line);display:flex;flex-direct
 .dot{width:24px;height:24px;border-radius:50%;background:var(--sky);border:2px solid #fff;color:#fff;font:800 11px Inter,sans-serif;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .dot.on{background:var(--navy);color:var(--gold);transform:scale(1.35);position:relative}
 .dot.on::after,.kw.on .kp::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid var(--gold);animation:pulse 1.4s ease-out infinite;pointer-events:none}
+.btag{position:absolute;left:12px;bottom:calc(100% + 10px);transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;background:var(--sky);border:2px solid var(--navy);border-radius:9px;padding:3px 10px 3px 4px;font:700 14px Inter,sans-serif;color:#fff;white-space:nowrap;box-shadow:0 3px 8px rgba(11,42,58,.3);animation:tin .35s ease .75s backwards;z-index:2}
+.btag b{width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:800 11px Montserrat,sans-serif}
+.btag::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:8px;background:var(--navy);transform:translateX(-50%)}
+@keyframes tin{from{opacity:0;transform:translateX(-50%) translateY(6px) scale(.7)}}
 @keyframes pulse{from{transform:scale(.4);opacity:1}to{transform:scale(1.3);opacity:0}}
 .clu{width:36px;height:36px;border-radius:50%;background:#fff;border:3px solid var(--sky);color:var(--sky2);font:800 14px Inter,sans-serif;display:grid;place-items:center;box-shadow:0 0 0 6px rgba(0,163,196,.25)}
 .leaflet-div-icon{background:none;border:0}
@@ -142,17 +146,16 @@ const lg=L.control({position:'bottomright'});lg.onAdd=()=>{const d=L.DomUtil.cre
 const keyLayer=L.layerGroup().addTo(map);
 const cluster=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:40,iconCreateFunction:c=>L.divIcon({html:`<div class="clu">${c.getChildCount()}</div>`,className:'',iconSize:[36,36]})}).addTo(map);
 const M={};
-const icon=(d,on)=>d.k?L.divIcon({className:'',iconSize:[0,0],html:`<div class="kw${on?' on':''}"><span class="kp"></span><div class="tag"><b>${d.k}</b><span>${esc(d.name)}</span></div></div>`})
-  :L.divIcon({className:'',iconSize:[24,24],html:`<div class="dot${on?' on':''}">${d.no}</div>`});
+const icon=(d,on,t=true)=>d.k?L.divIcon({className:'',iconSize:[0,0],html:`<div class="kw${on?' on':''}"><span class="kp"></span><div class="tag"><b>${d.k}</b><span>${esc(d.name)}</span></div></div>`})
+  :L.divIcon({className:'',iconSize:[24,24],html:`<div class="dot${on?' on':''}">${d.no}</div>${on&&t?`<div class="btag"><b>${d.no}</b><span>${esc(d.name)}</span></div>`:''}`});
 for(const d of D){if(!has(d))continue;
-  M[d.id]=L.marker([d.lat,d.lng],{icon:icon(d,false),zIndexOffset:d.k?1000:0,riseOnHover:true}).on('click',()=>pickId(d.id));
-  if(!d.k)M[d.id].bindTooltip(esc(d.name),{permanent:true,direction:'right',offset:[12,0],className:'nm'})}
+  M[d.id]=L.marker([d.lat,d.lng],{icon:icon(d,false),zIndexOffset:d.k?1000:0,riseOnHover:true}).on('click',()=>pickId(d.id));}
 function render(){keyLayer.clearLayers();cluster.clearLayers();
   for(const d of D){if(!M[d.id])continue;if(filt==='key'&&!d.k)continue;if(filt==='other'&&d.k)continue;(d.k?keyLayer:cluster).addLayer(M[d.id])}
   setTimeout(declutter,0)}
 let hlId=null;
-function hl(id){if(hlId!=null&&M[hlId]){const o=D[hlId];M[hlId].setIcon(icon(o,false));M[hlId].setZIndexOffset(o.k?1000:0);M[hlId].getTooltip()&&M[hlId].getTooltip().getElement()&&M[hlId].getTooltip().getElement().classList.remove('nmon')}
-  hlId=id;if(M[id]){M[id].setIcon(icon(D[id],true));M[id].setZIndexOffset(3000)}setTimeout(declutter,0)}
+function hl(id,t=true){if(hlId!=null&&M[hlId]){const o=D[hlId];M[hlId].setIcon(icon(o,false));M[hlId].setZIndexOffset(o.k?1000:0)}
+  hlId=id;if(M[id]){M[id].setIcon(icon(D[id],true,t));M[id].setZIndexOffset(3000)}setTimeout(declutter,0)}
 function fit(){const pts=D.filter(d=>has(d)&&(filt==='all'||(filt==='key'?d.k:!d.k))).map(d=>[d.lat,d.lng]);if(pts.length)map.fitBounds(pts,{padding:innerWidth<820?[16,16]:[60,60]})}
 function declutter(){const box=[];const ks=D.filter(d=>d.k&&M[d.id]&&keyLayer.hasLayer(M[d.id])).map(d=>{const el=M[d.id].getElement(),t=el&&el.querySelector('.tag');if(!t)return null;t.style.top='-10px';t.style.setProperty('--s','8px');const p=map.latLngToContainerPoint([d.lat,d.lng]);return{t,p,w:t.offsetWidth,h:t.offsetHeight}}).filter(Boolean).sort((a,b)=>b.p.y-a.p.y);
  for(const k of ks){let up=10;for(let i=0;i<40;i++){const b=[k.p.x-k.w/2-4,k.p.y-up-k.h-4,k.p.x+k.w/2+4,k.p.y-up];const hit=box.find(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]);if(!hit)break;up+=b[3]-hit[1]+2}
@@ -172,7 +175,7 @@ function show(j,dir=1,fly=true){const Ls=list();pos=(j+Ls.length)%Ls.length;cons
   <div class="cbody"><div class="tr"><span class="k1">Аудармасы</span><b>${esc(d.mean)}</b></div>
   <div class="row2"><div><span class="k1">Орналасқан жері</span>${esc(d.addr)}</div><div><span class="k1">Не сатады</span>${esc(d.sells)}</div></div>
   ${has(d)?`<a class="gbtn" href="https://www.google.com/maps/search/?api=1&query=${d.lat},${d.lng}" target="_blank" rel="noopener">Google Maps-та ашу ↗</a>`:''}</div>`;
-  hl(d.id);
+  hl(d.id,fly);
   if(fly&&has(d)){map.flyTo([d.lat,d.lng],d.k?17:18,{duration:.8});
     if(!d.k)map.once('moveend',()=>{if(sel!==d.id)return;const p=cluster.getVisibleParent(M[d.id]);if(p&&p!==M[d.id]&&p.spiderfy)p.spiderfy()})}}
 function pickId(id){const j=list().indexOf(id);if(j>=0)show(j,j>=pos?1:-1)}
