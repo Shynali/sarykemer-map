@@ -171,7 +171,7 @@ function show(j,dir=1,fly=true){const Ls=list();pos=(j+Ls.length)%Ls.length;cons
   document.getElementById('pg').style.width=((pos+1)/Ls.length*100)+'%';
   const c=document.getElementById('card');c.style.setProperty('--dx',(dir*30)+'px');c.style.animation='none';c.offsetHeight;c.style.animation='';
   c.innerHTML=`<div class="head ${d.k?'k':''}"><small>${esc(d.cat)}</small><h2>${esc(d.name)}</h2><span class="no">${d.no}</span></div>
-  <div class="ph">${d.k?`<img src="photos/${d.k}.jpg?v=2" alt="${esc(d.name)} суреті"><span class="pcr">Фото: 2GIS</span>`:'<span>Сурет жоқ</span>'}</div>
+  ${d.k?`<div class="ph"><img src="photos/${d.k}.jpg?v=2" alt="${esc(d.name)} суреті"><span class="pcr">Фото: 2GIS</span></div>`:''}
   <div class="cbody"><div class="tr"><span class="k1">Аудармасы</span><b>${esc(d.mean)}</b></div>
   <div class="row2"><div><span class="k1">Орналасқан жері</span>${esc(d.addr)}</div><div><span class="k1">Не сатады</span>${esc(d.sells)}</div></div>
   ${has(d)?`<a class="gbtn" href="https://www.google.com/maps/search/?api=1&query=${d.lat},${d.lng}" target="_blank" rel="noopener">Google Maps-та ашу ↗</a>`:''}</div>`;
