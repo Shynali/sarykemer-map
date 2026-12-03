@@ -72,8 +72,11 @@ aside{background:#fff;border-left:1px solid var(--line);overflow:auto;min-height
 .legend i{display:inline-block;vertical-align:-3px;margin-right:6px}
 .mapwrap{position:relative;min-height:0}
 @media(max-width:820px){
- main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 38%}
- aside{border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.12);position:relative;z-index:500}
+ main{display:flex!important;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden}
+ .mapwrap{flex:1 1 auto;min-height:150px;height:auto!important;position:relative}
+ #map{position:absolute!important;inset:0;height:auto!important}
+ aside{flex:0 0 auto;height:42vh;height:42dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+ aside{border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.12);position:relative;z-index:1000;background:#fff}
  header{padding:10px 12px;gap:8px}header .sun,header .stats{display:none}
  header h1{font-size:17px;max-width:none}header h1 small{font-size:11px!important}
  .filters{margin:0;flex-wrap:nowrap;overflow-x:auto;width:100%}.filters button{min-height:36px;padding:0 12px;font-size:13px;flex:none}
@@ -132,11 +135,11 @@ function render(){keyLayer.clearLayers();cluster.clearLayers();
   for(const d of D){const m=M[d.id];if(!m)continue;const el=m.getElement&&m.getElement();if(!el)continue;
     if(d.k)el.querySelector('.kw').classList.toggle('on',d.id===sel);else{const dt=el.querySelector('.dot');if(dt)dt.classList.toggle('on',d.id===sel)}}
 }
-function fit(){const pts=D.filter(d=>has(d)&&(filt==='all'||(filt==='key'?d.k:!d.k))).map(d=>[d.lat,d.lng]);if(pts.length)map.fitBounds(pts,{padding:[60,60]})}
+function fit(){const pts=D.filter(d=>has(d)&&(filt==='all'||(filt==='key'?d.k:!d.k))).map(d=>[d.lat,d.lng]);if(pts.length)map.fitBounds(pts,{padding:innerWidth<820?[16,16]:[60,60]})}
 function declutter(){const box=[];const ks=D.filter(d=>d.k&&M[d.id]&&keyLayer.hasLayer(M[d.id])).map(d=>{const el=M[d.id].getElement(),t=el&&el.querySelector('.tag');if(!t)return null;t.style.top='-10px';t.style.setProperty('--s','8px');const p=map.latLngToContainerPoint([d.lat,d.lng]);return{t,p,w:t.offsetWidth,h:t.offsetHeight}}).filter(Boolean).sort((a,b)=>b.p.y-a.p.y);
  for(const k of ks){let up=10;for(let i=0;i<40;i++){const b=[k.p.x-k.w/2-4,k.p.y-up-k.h-4,k.p.x+k.w/2+4,k.p.y-up];const hit=box.find(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]);if(!hit)break;up+=b[3]-hit[1]+2}
   box.push([k.p.x-k.w/2-4,k.p.y-up-k.h-4,k.p.x+k.w/2+4,k.p.y-up]);k.t.style.top=(-up)+'px';k.t.style.setProperty('--s',(up-2)+'px')}}
-map.on('zoomend',()=>{const z=map.getZoom(),me=document.getElementById('map');me.classList.toggle('far',z<13);me.classList.toggle('near',z>=16);setTimeout(declutter,0)});
+map.on('zoomend',()=>{const z=map.getZoom(),me=document.getElementById('map');me.classList.toggle('far',z<12);me.classList.toggle('near',z>=16);setTimeout(declutter,0)});
 
 function side(){const el=document.getElementById('side'),d=D.find(x=>x.id===sel);el.scrollTop=0;
   if(!d){const row=x=>`<button class="row ${x.k?'k':''}" data-id="${x.id}"><i>${x.no}</i><span>${esc(x.name)}<small>${esc(x.cat)} · ${esc(x.addr)}${has(x)?'':' · картада жоқ'}</small></span></button>`;
