@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ағылшын тілі менің ауылымның көшелерінде — Сарыкемер</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#00A3C4;--sky2:#007F9A;--gold:#FEC50C;--navy:#0B2A3A;--paper:#F5FAFB;--soft:#3F5A66;--line:#CDE7EE;--pad:clamp(20px,4.5vw,72px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;font:16px/1.5 Inter,system-ui,sans-serif;color:var(--navy);background:var(--paper)}
+h1,h2,h3{font-family:Montserrat,Inter,sans-serif;margin:0;line-height:1.08}
+p{margin:0}
+#deck{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
+.slide{position:absolute;inset:0;padding:var(--pad);display:flex;flex-direction:column;background:var(--paper);overflow-y:auto;opacity:0;visibility:hidden;transform:translateX(48px);transition:opacity .45s ease,transform .45s ease,visibility 0s linear .45s}
+.slide.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s ease,transform .45s ease}
+.slide.back{transform:translateX(-48px)}
+.dark{background:var(--navy);color:#F5FAFB}
+.gold{background:var(--gold);color:var(--navy)}
+.eyebrow{font:600 clamp(13px,1.3vw,20px) Inter,sans-serif;color:var(--sky2);margin-bottom:clamp(8px,1.4vw,18px)}
+.dark .eyebrow{color:var(--gold)}
+h1{font-size:clamp(32px,6.2vw,92px);font-weight:800}
+h2{font-size:clamp(26px,4vw,58px);font-weight:800}
+h3{font-size:clamp(19px,2vw,30px);font-weight:700}
+.lead{font-size:clamp(17px,2.1vw,32px);line-height:1.35;color:var(--soft)}
+.dark .lead{color:#BFDCE4}
+.body{font-size:clamp(15px,1.4vw,21px);color:var(--soft)}
+.dark .body{color:#BFDCE4}
+.fill{flex:1 1 auto}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2.5vw,40px);margin-top:clamp(18px,3vw,44px)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,32px);margin-top:clamp(18px,3vw,48px)}
+.card{background:#fff;border:2px solid var(--line);border-radius:24px;padding:clamp(18px,2.2vw,36px);display:flex;flex-direction:column;gap:12px}
+.card.g{background:var(--gold);border-color:var(--gold)}
+.num{font:800 clamp(16px,1.6vw,24px) Montserrat,sans-serif;width:clamp(38px,3.6vw,56px);height:clamp(38px,3.6vw,56px);border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;flex:none}
+ol.list{margin:0;padding-left:1.3em;font-size:clamp(15px,1.5vw,22px);line-height:1.5;color:var(--soft)}
+.big{font:800 clamp(56px,10vw,170px)/1 Montserrat,sans-serif}
+.bars{display:flex;flex-direction:column;gap:clamp(8px,1.4vw,18px);margin-top:clamp(18px,3vw,44px)}
+.bar{display:grid;grid-template-columns:minmax(120px,28%) 1fr auto;gap:clamp(10px,1.6vw,24px);align-items:center}
+.bar .lab{font-size:clamp(14px,1.5vw,22px)}
+.bar .tr{height:clamp(22px,2.6vw,44px);background:#DDF1F6;border-radius:12px;overflow:hidden}
+.bar .fl{height:100%;background:var(--sky);border-radius:12px;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.bar .fl.g{background:var(--gold)}
+.bar .v{font:800 clamp(20px,2.4vw,40px) Montserrat,sans-serif;min-width:2ch;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{font:600 clamp(14px,1.5vw,22px) Inter,sans-serif;background:var(--paper);color:var(--navy);border-radius:30px;padding:8px 18px}
+.navy .chip{background:#173E50;color:#fff}
+.sun{position:absolute;right:-6vw;top:-6vw;width:clamp(180px,30vw,520px);pointer-events:none}
+.stripe{position:absolute;left:0;right:0;bottom:0;height:14px;background:var(--gold)}
+.btn{font:700 clamp(14px,1.3vw,18px) Inter,sans-serif;border:0;border-radius:30px;padding:12px 22px;min-height:46px;cursor:pointer;background:var(--gold);color:var(--navy);display:inline-flex;align-items:center;gap:8px}
+.btn.o{background:#fff;border:2px solid var(--line)}
+/* place slides */
+.place{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(16px,3vw,48px);margin-top:clamp(14px,2.4vw,36px);flex:1 1 auto;min-height:0}
+.ph{border-radius:24px;background:#DDF1F6;border:3px dashed #8FCFDF;display:grid;place-items:center;color:var(--sky2);min-height:180px;overflow:hidden;position:relative}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.facts{display:flex;flex-direction:column;gap:clamp(12px,1.8vw,24px)}
+.mean{background:var(--gold);border-radius:24px;padding:clamp(16px,2vw,30px)}
+.mean .k,.fact .k{font:600 clamp(12px,1.1vw,16px) Inter,sans-serif;color:var(--sky2);margin-bottom:4px}
+.mean .k{color:var(--navy)}
+.mean .v{font:700 clamp(18px,2.2vw,34px)/1.25 Inter,sans-serif}
+.fact .v{font-size:clamp(16px,1.8vw,26px)}
+.badge{position:absolute;right:var(--pad);top:var(--pad);width:clamp(54px,6vw,100px);height:clamp(54px,6vw,100px);border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font:800 clamp(24px,3vw,48px) Montserrat,sans-serif}
+.pname{font-size:clamp(36px,6.5vw,104px);padding-right:clamp(60px,8vw,120px)}
+/* list slide */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:clamp(14px,2vw,28px)}
+.tile{display:flex;gap:10px;align-items:flex-start;text-align:left;border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px 12px;cursor:pointer;font:inherit;color:inherit}
+.tile:hover,.tile:focus-visible{border-color:var(--sky);outline:none}
+.tile i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 12px Inter,sans-serif;font-style:normal;background:var(--sky);color:#fff}
+.tile.k{background:var(--gold);border-color:var(--gold)}
+.tile.k i{background:var(--navy);color:var(--gold)}
+.tile b{display:block;font-size:15px}.tile small{display:block;font-size:12.5px;color:var(--soft);line-height:1.35}
+/* map slide */
+.s-map{padding:0;display:grid;grid-template-columns:minmax(0,1fr) 380px}
+.mapwrap{position:relative;min-height:0}
+#map{position:absolute;inset:0}
+#side{background:#fff;border-left:1px solid var(--line);overflow-y:auto;min-height:0}
+.mtitle{position:absolute;left:58px;top:12px;z-index:600;background:var(--navy);color:#fff;border-radius:16px;padding:10px 16px;font:700 16px Inter,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.mtitle b{color:var(--gold)}
+.mfil{position:absolute;left:58px;top:60px;z-index:600;display:flex;gap:6px;flex-wrap:wrap}
+.mfil button{font:600 13px Inter,sans-serif;border:0;border-radius:18px;padding:0 12px;min-height:36px;background:#fff;color:var(--navy);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.mfil button[aria-pressed=true]{background:var(--navy);color:#fff}
+.mfil #f-key[aria-pressed=true]{background:var(--gold);color:var(--navy)}
+.sign{background:var(--navy);color:#fff;padding:18px 20px;position:relative}
+.sign.k{background:var(--gold);color:var(--navy)}
+.sign small{font-size:12px;font-weight:600;opacity:.85}
+.sign h3{font-size:26px;margin-top:4px;padding-right:50px}
+.sign .no{position:absolute;right:16px;top:16px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 16px Montserrat,sans-serif;background:var(--navy);color:var(--gold)}
+.sign:not(.k) .no{background:var(--sky);color:#fff}
+.cb{padding:16px 20px}
+.cb .mean{padding:12px 14px;border-radius:14px}.cb .mean .v{font-size:17px}
+.cb .fact{margin-top:12px}.cb .fact .v{font-size:16px}
+.gm iframe{width:100%;aspect-ratio:4/3;border:0;border-radius:12px;margin-top:12px;background:#E3F3F7}
+.lst{padding:12px 14px}.lst h4{margin:10px 4px 6px;font:700 14px Inter,sans-serif}
+.row{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:7px 6px;border-radius:10px;cursor:pointer;font:inherit;color:inherit}
+.row:hover{background:#EEF8FB}
+.row i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 12px Inter,sans-serif;font-style:normal;background:var(--sky);color:#fff}
+.row.k i{background:var(--navy);color:var(--gold)}
+.row span small{display:block;font-size:12px;color:var(--soft)}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--gold);border:2px solid var(--navy);border-radius:9px;padding:3px 10px 3px 4px;font:700 14px Inter,sans-serif;color:var(--navy);white-space:nowrap;box-shadow:0 3px 8px rgba(11,42,58,.25);transform:translate(-50%,-100%);position:absolute;left:0;top:-10px}
+.tag b{width:22px;height:22px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font:800 11px Montserrat,sans-serif}
+.tag::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:var(--s,8px);background:var(--navy);transform:translateX(-50%)}
+.kp{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--navy);border:2px solid #fff}
+.on .tag{outline:3px solid var(--sky);outline-offset:2px}
+.dot{width:24px;height:24px;border-radius:50%;background:var(--sky);border:2px solid #fff;color:#fff;font:800 11px Inter,sans-serif;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.dot.on{background:var(--navy)}
+.clu{width:36px;height:36px;border-radius:50%;background:#fff;border:3px solid var(--sky);color:var(--sky2);font:800 14px Inter,sans-serif;display:grid;place-items:center;box-shadow:0 0 0 6px rgba(0,163,196,.25)}
+.nm{background:#fff;border:0;border-radius:6px;padding:1px 6px;font:600 11px Inter,sans-serif;color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.nm::before{display:none}
+#map:not(.near) .nm{display:none}
+#pop{display:none}
+/* nav */
+#nav{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);z-index:1200}
+#nav button{border:0;border-radius:14px;min-width:52px;min-height:44px;font:800 20px Inter,sans-serif;cursor:pointer;background:var(--navy);color:#fff}
+#nav button:disabled{opacity:.3;cursor:default}
+#nav .t{flex:1;min-width:0}
+#nav .t b{display:block;font:700 14px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nav .prog{height:6px;background:#E3F3F7;border-radius:3px;margin-top:5px;overflow:hidden}
+#nav .prog i{display:block;height:100%;background:var(--gold);transition:width .4s}
+#nav .c{font:700 14px Inter,sans-serif;color:var(--soft);white-space:nowrap}
+@media(max-width:820px){
+ .sun{width:120px;right:-30px;top:-30px;opacity:.5}
+ .grid2,.grid3,.place{grid-template-columns:minmax(0,1fr)}
+ .place .ph{min-height:160px;max-height:30vh}
+ .s-map{grid-template-columns:minmax(0,1fr)}
+ #side{display:none}
+ #pop.show{display:block;position:absolute;left:10px;right:10px;bottom:10px;z-index:700;background:#fff;border-radius:18px;box-shadow:0 8px 28px rgba(0,0,0,.25);overflow:hidden;max-height:55%;overflow-y:auto}
+ #pop .x{position:absolute;right:10px;top:10px;z-index:2;border:0;background:rgba(255,255,255,.85);border-radius:50%;width:34px;height:34px;font:700 18px Inter;cursor:pointer}
+ .tag{font-size:12px;padding:2px 8px 2px 3px}.tag b{width:18px;height:18px;font-size:10px}
+ .mtitle{font-size:14px;padding:8px 12px}.mfil{top:54px}
+ .bar{grid-template-columns:minmax(0,1fr) auto}.bar .tr{grid-column:1/3;grid-row:2}
+}
+@media(prefers-reduced-motion:reduce){.slide,.slide.on{transition:none;transform:none}}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<section class="slide dark" data-t="Титул">
+ <svg class="sun" viewBox="0 0 200 200" aria-hidden="true"><g fill="#FEC50C" id="rays"><circle cx="100" cy="100" r="44"/></g></svg>
+ <p class="eyebrow" style="max-width:60ch">«Зерде» республикалық зерттеу жобалары мен шығармашылық жұмыстарының конкурсы</p>
+ <h1 style="max-width:13ch">Ағылшын тілі менің ауылымның көшелерінде</h1>
+ <p class="lead" style="margin-top:clamp(12px,2vw,28px);max-width:32ch">Сарыкемер ауылындағы ағылшын тілінің қолданысын зерттеу</p>
+ <div class="fill"></div>
+ <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center"><button class="btn" data-go="1">Бастау →</button><span class="body">Жамбыл облысы, Байзақ ауданы · 2026</span></div>
+ <div class="stripe"></div>
+</section>
+
+<section class="slide" data-t="Мақсаты">
+ <p class="eyebrow">Жобаның мақсаты</p>
+ <h2 style="max-width:24ch">Ауылдағы атауларда ағылшын тілі қаншалықты жиі кездеседі?</h2>
+ <div class="grid2">
+  <div class="card g"><h3>Мақсаты</h3><p class="body" style="color:var(--navy)">Сарыкемер ауылындағы сауда және қызмет орындарының атауларында ағылшын сөздерінің қолданылуын анықтау және талдау.</p></div>
+  <div class="card"><h3>Міндеттері</h3><ol class="list"><li>Атауында ағылшын сөзі бар орындарды табу</li><li>8 нысанды таңдап, толық зерттеу</li><li>Атаулардың аудармасы мен мағынасын ашу</li><li>Қорытынды жасап, картаға түсіру</li></ol></div>
+ </div>
+</section>
+
+<section class="slide" data-t="Зерттеу әдісі">
+ <p class="eyebrow">Зерттеу әдісі</p>
+ <h2>Үш кезең</h2>
+ <div class="grid3">
+  <div class="card"><div class="num">1</div><h3>Іздеу</h3><p class="body">2GIS картасынан 20-дан астам сала бойынша іздеу: дүкен, киім, кафе, гүл, сұлулық, білім және т.б.</p></div>
+  <div class="card"><div class="num">2</div><h3>Іріктеу</h3><p class="body">Атауында ағылшын сөзі бар орындарды бөліп алу. Google Maps-пен салыстырып тексеру.</p></div>
+  <div class="card g"><div class="num">3</div><h3>Талдау</h3><p class="body" style="color:var(--navy)">8 нысанның аудармасын, мағынасын, не сататынын және атау түрін анықтау.</p></div>
+ </div>
+</section>
+
+<section class="slide dark" data-t="Нәтиже">
+ <p class="eyebrow">Нәтиже сандармен</p>
+ <h2>Ауылда ағылшынша атау аз емес</h2>
+ <div class="grid3" style="margin-top:clamp(24px,5vw,72px)">
+  <div><p class="big" style="color:var(--gold)" data-count="32">32</p><p class="lead">орынның атауында ағылшын сөзі бар</p></div>
+  <div><p class="big" data-count="8">8</p><p class="lead">нысан толық зерттелді</p></div>
+  <div><p class="big" style="color:var(--sky)" data-count="2">2</p><p class="lead">басты көше: Байзақ батыр және Орынқұлов</p></div>
+ </div>
+ <div class="fill"></div><p class="body">Дереккөз: 2GIS, Google Maps, 2026 жылғы желтоқсан</p>
+</section>
+
+<section class="slide" data-t="Салалар">
+ <p class="eyebrow">32 орын салалар бойынша</p>
+ <h2>Ағылшынша атау қай салада көп?</h2>
+ <div class="bars" data-bars>
+  <div class="bar"><p class="lab">Киім, аяқ киім</p><div class="tr"><div class="fl" data-w="100"></div></div><p class="v">6</p></div>
+  <div class="bar"><p class="lab">Тамақ, кофе</p><div class="tr"><div class="fl" data-w="100"></div></div><p class="v">6</p></div>
+  <div class="bar"><p class="lab">Гүл дүкендері</p><div class="tr"><div class="fl" data-w="83"></div></div><p class="v">5</p></div>
+  <div class="bar"><p class="lab">Дүкен, телефон</p><div class="tr"><div class="fl" data-w="83"></div></div><p class="v">5</p></div>
+  <div class="bar"><p class="lab">Сұлулық, шаштараз</p><div class="tr"><div class="fl" data-w="67"></div></div><p class="v">4</p></div>
+  <div class="bar"><p class="lab">Білім, тіл курстары</p><div class="tr"><div class="fl" data-w="50"></div></div><p class="v">3</p></div>
+  <div class="bar"><p class="lab">Қаржы, спорт, ойын</p><div class="tr"><div class="fl" data-w="50"></div></div><p class="v">3</p></div>
+ </div>
+</section>
+
+<section class="slide s-map" id="mapslide" data-t="Карта">
+ <div class="mapwrap"><div id="map"></div>
+  <div class="mtitle"><b>32</b> орын · <b>8</b> ғылыми жоба нысаны</div>
+  <div class="mfil" role="group" aria-label="Сүзгі"><button id="f-all" aria-pressed="true">Барлығы</button><button id="f-key" aria-pressed="false">Ғылыми жоба · 8</button><button id="f-oth" aria-pressed="false">Басқалары</button></div>
+  <div id="pop"></div>
+ </div>
+ <aside id="side"></aside>
+</section>
+
+<section class="slide" data-t="32 орын тізімі" id="listslide">
+ <p class="eyebrow">Зерттелген орындар</p>
+ <h2>32 орынның тізімі</h2>
+ <p class="body" style="margin-top:8px">Атауды басыңыз — картадан көрсетеді. Алтын түстілері ғылыми жобаның 8 нысаны.</p>
+ <div class="tiles" id="tiles"></div>
+</section>
+
+<!-- 8 place slides inserted here -->
+<div id="placeAnchor" hidden></div>
+
+<section class="slide" data-t="Атау түрлері">
+ <p class="eyebrow">Талдау · 8 нысан</p>
+ <h2>Атаулардың жартысы аралас</h2>
+ <div class="grid2">
+  <div class="card navy" style="background:var(--navy);border-color:var(--navy);color:#fff"><p class="big" style="color:var(--gold)">4</p><h3>Толық ағылшынша</h3><div class="chips"><span class="chip">Global Coffee</span><span class="chip">Besmart</span><span class="chip">Barbershop</span><span class="chip">De life</span></div></div>
+  <div class="card g"><p class="big">4</p><h3>Аралас: қазақша есім не сөз + ағылшын сөзі</h3><div class="chips"><span class="chip" style="background:#FFF3C4">Arnur Credit</span><span class="chip" style="background:#FFF3C4">Zhanna shop</span><span class="chip" style="background:#FFF3C4">NM beauty</span><span class="chip" style="background:#FFF3C4">Salam Bro</span></div></div>
+ </div>
+</section>
+
+<section class="slide" data-t="Жиі сөздер">
+ <p class="eyebrow">32 атау бойынша</p>
+ <h2>Ең жиі кездесетін ағылшын сөздері</h2>
+ <div class="bars" data-bars>
+  <div class="bar"><p class="lab">flowers — гүлдер</p><div class="tr"><div class="fl g" data-w="100"></div></div><p class="v">5</p></div>
+  <div class="bar"><p class="lab">shop — дүкен</p><div class="tr"><div class="fl" data-w="60"></div></div><p class="v">3</p></div>
+  <div class="bar"><p class="lab">kids — балалар</p><div class="tr"><div class="fl" data-w="40"></div></div><p class="v">2</p></div>
+  <div class="bar"><p class="lab">beauty — сұлулық</p><div class="tr"><div class="fl" data-w="40"></div></div><p class="v">2</p></div>
+  <div class="bar"><p class="lab">school — мектеп</p><div class="tr"><div class="fl" data-w="40"></div></div><p class="v">2</p></div>
+ </div>
+ <div class="fill"></div><p class="body">Мысалы: Bellissimo flowers, Love you flowers, Zhanna shop, Ailin kids, Safiya beauty shop, School Ford</p>
+</section>
+
+<section class="slide dark" data-t="Қорытынды">
+ <p class="eyebrow">Қорытынды</p>
+ <h2>Ағылшын тілі ауылдың көшесіне де келді</h2>
+ <div class="grid2">
+  <div style="display:flex;gap:16px"><div class="num" style="background:var(--gold);color:var(--navy)">1</div><p class="lead">Сарыкемерде атауында ағылшын сөзі бар кемінде 32 орын бар.</p></div>
+  <div style="display:flex;gap:16px"><div class="num" style="background:var(--gold);color:var(--navy)">2</div><p class="lead">Олар негізінен Байзақ батыр мен Орынқұлов көшелерінде шоғырланған.</p></div>
+  <div style="display:flex;gap:16px"><div class="num" style="background:var(--gold);color:var(--navy)">3</div><p class="lead">8 нысанның жартысында қазақша сөз ағылшын сөзімен бірге қолданылған.</p></div>
+  <div style="display:flex;gap:16px"><div class="num" style="background:var(--gold);color:var(--navy)">4</div><p class="lead">Ағылшын сөздері киім, тамақ, гүл және сұлулық салаларында жиі кездеседі.</p></div>
+ </div>
+</section>
+
+<section class="slide gold" data-t="Рахмет">
+ <h1 style="max-width:12ch">Назарларыңызға рахмет!</h1>
+ <div class="fill"></div>
+ <p class="eyebrow" style="color:var(--navy)">Дереккөздер</p>
+ <p class="body" style="color:var(--navy)">2GIS (2gis.kz) · Google Maps · OpenStreetMap · 2026 жылғы желтоқсандағы деректер</p>
+ <div style="margin-top:16px"><button class="btn o" data-go="0">↺ Басына оралу</button></div>
+</section>
+
+</div>
+<nav id="nav"><button id="prev" aria-label="Алдыңғы бет">←</button><div class="t"><b id="ttl"></b><div class="prog"><i id="pg"></i></div></div><span class="c" id="cnt"></span><button id="next" aria-label="Келесі бет">→</button></nav>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="data.js?v=20261203"></script>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let rs='';for(let i=0;i<12;i++)rs+=`<path transform="rotate(${i*30} 100 100)" d="M100 22 L107 44 L93 44Z"/>`;document.getElementById('rays').insertAdjacentHTML('beforeend',rs);
+const D=window.PLACES.map((p,i)=>({...p,id:i,no:p.k||i+1}));
+const has=d=>d.lat!=null&&d.lng!=null;
+const mob=()=>innerWidth<820;
+
+// place slides
+const anchor=document.getElementById('placeAnchor');
+D.filter(d=>d.k).sort((a,b)=>a.k-b.k).forEach(d=>{anchor.insertAdjacentHTML('beforebegin',`<section class="slide" data-t="${d.k}. ${esc(d.name)}" data-place="${d.id}">
+ <div class="badge">${d.k}</div><p class="eyebrow">Нысан ${d.k} / 8 · ${esc(d.cat)}</p><h1 class="pname">${esc(d.name)}</h1>
+ <div class="place"><div class="ph"><span>Сурет</span><img src="photos/${d.k}.jpg" alt="${esc(d.name)} суреті" onerror="this.remove()"></div>
+ <div class="facts"><div class="mean"><p class="k">Атауының мағынасы</p><p class="v">${esc(d.mean)}</p></div>
+ <div class="fact"><p class="k">Не сатады</p><p class="v">${esc(d.sells)}</p></div><div class="fact"><p class="k">Мекенжайы</p><p class="v">${esc(d.addr)}</p></div>
+ <div><button class="btn" data-fly="${d.id}">🗺 Картадан көру</button></div></div></div></section>`)});
+document.getElementById('tiles').innerHTML=D.slice().sort((a,b)=>(b.k?1:0)-(a.k?1:0)||a.no-b.no).map(d=>`<button class="tile ${d.k?'k':''}" data-fly="${d.id}"><i>${d.no}</i><span><b>${esc(d.name)}</b><small>${esc(d.mean)}</small><small>${esc(d.addr)}</small></span></button>`).join('');
+
+// deck
+const S=[...document.querySelectorAll('.slide')];let cur=-1;
+const MAPI=S.indexOf(document.getElementById('mapslide'));
+function go(i){i=Math.max(0,Math.min(S.length-1,i));if(i===cur)return;const fwd=i>cur;
+ S.forEach((s,j)=>{s.classList.toggle('on',j===i);s.classList.toggle('back',j<i)});cur=i;
+ document.getElementById('ttl').textContent=S[i].dataset.t;document.getElementById('cnt').textContent=(i+1)+' / '+S.length;
+ document.getElementById('pg').style.width=((i+1)/S.length*100)+'%';
+ document.getElementById('prev').disabled=i===0;document.getElementById('next').disabled=i===S.length-1;
+ try{history.replaceState(null,'','#s'+(i+1))}catch(e){}
+ S[i].querySelectorAll('[data-w]').forEach((f,k)=>{f.style.width='0';setTimeout(()=>f.style.width=f.dataset.w+'%',80+k*70)});
+ S[i].querySelectorAll('[data-count]').forEach(el=>{const v=+el.dataset.count,t0=performance.now();const tick=n=>{const u=Math.min(1,(n-t0)/1000);el.textContent=Math.round(v*(1-Math.pow(1-u,3)));if(u<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)});
+ if(i===MAPI)setTimeout(()=>{map.invalidateSize();if(!flown)fit();declutter()},60);
+ S[i].scrollTop=0}
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('next').onclick=()=>go(cur+1);
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){go(cur+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){go(cur-1)}});
+let tx=null,ty=0;document.getElementById('deck').addEventListener('touchstart',e=>{if(cur===MAPI)return;tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+document.getElementById('deck').addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1))},{passive:true});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){go(+g.dataset.go);return}const f=e.target.closest('[data-fly]');if(f){go(MAPI);setTimeout(()=>pick(+f.dataset.fly,true),120)}});
+
+// map
+let sel=null,filt='all',flown=false;
+const map=L.map('map',{zoomControl:true,maxZoom:19});window.skmMap=map;
+const streets=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:17,attribution:'&copy; Esri, Maxar'});
+streets.addTo(map);L.control.layers({'Карта':streets,'Спутник':sat},null,{position:'topright'}).addTo(map);
+const keyLayer=L.layerGroup().addTo(map);
+const cluster=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:40,iconCreateFunction:c=>L.divIcon({html:`<div class="clu">${c.getChildCount()}</div>`,className:'',iconSize:[36,36]})}).addTo(map);
+const M={};
+for(const d of D){if(!has(d))continue;
+ if(d.k)M[d.id]=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="kw"><span class="kp"></span><div class="tag"><b>${d.k}</b><span>${esc(d.name)}</span></div></div>`}),zIndexOffset:1000}).on('click',()=>pick(d.id));
+ else M[d.id]=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',iconSize:[24,24],html:`<div class="dot">${d.no}</div>`})}).bindTooltip(esc(d.name),{permanent:true,direction:'right',offset:[12,0],className:'nm'}).on('click',()=>pick(d.id))}
+function render(){keyLayer.clearLayers();cluster.clearLayers();
+ for(const d of D){if(!M[d.id])continue;if(filt==='key'&&!d.k)continue;if(filt==='other'&&d.k)continue;(d.k?keyLayer:cluster).addLayer(M[d.id])}
+ for(const d of D){const m=M[d.id];const el=m&&m.getElement&&m.getElement();if(!el)continue;if(d.k)el.querySelector('.kw').classList.toggle('on',d.id===sel);else{const t=el.querySelector('.dot');if(t)t.classList.toggle('on',d.id===sel)}}
+ setTimeout(declutter,0)}
+function fit(){const pts=D.filter(d=>has(d)&&(filt==='all'||(filt==='key'?d.k:!d.k))).map(d=>[d.lat,d.lng]);if(pts.length)map.fitBounds(pts,{padding:mob()?[24,24]:[60,60]})}
+function declutter(){const box=[];const ks=D.filter(d=>d.k&&M[d.id]&&keyLayer.hasLayer(M[d.id])).map(d=>{const el=M[d.id].getElement(),t=el&&el.querySelector('.tag');if(!t)return null;t.style.top='-10px';t.style.setProperty('--s','8px');const p=map.latLngToContainerPoint([d.lat,d.lng]);return{t,p,w:t.offsetWidth,h:t.offsetHeight}}).filter(Boolean).sort((a,b)=>b.p.y-a.p.y);
+ for(const k of ks){let up=10;for(let i=0;i<40;i++){const b=[k.p.x-k.w/2-4,k.p.y-up-k.h-4,k.p.x+k.w/2+4,k.p.y-up];const hit=box.find(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]);if(!hit)break;up+=b[3]-hit[1]+2}
+  box.push([k.p.x-k.w/2-4,k.p.y-up-k.h-4,k.p.x+k.w/2+4,k.p.y-up]);k.t.style.top=(-up)+'px';k.t.style.setProperty('--s',(up-2)+'px')}}
+map.on('zoomend',()=>{document.getElementById('map').classList.toggle('near',map.getZoom()>=16);setTimeout(declutter,0)});
+function cardHTML(d){return `<div class="sign ${d.k?'k':''}"><small>${d.k?'Ғылыми жоба нысаны':'Зерттелген орын'} · ${esc(d.cat)}</small><h3>${esc(d.name)}</h3><span class="no">${d.no}</span></div>
+ <div class="cb"><div class="mean"><p class="k">Атауының мағынасы</p><p class="v">${esc(d.mean)}</p></div><div class="fact"><p class="k">Не сатады</p><p class="v">${esc(d.sells)}</p></div><div class="fact"><p class="k">Мекенжайы</p><p class="v">${esc(d.addr)}</p></div>
+ ${has(d)?`<div class="gm"><iframe title="${esc(d.name)} — Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${d.lat},${d.lng}&t=k&z=18&output=embed"></iframe></div>`:''}
+ <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">${d.k?`<button class="btn" data-go="${S.findIndex(s=>s.dataset.place==d.id)}">Толығырақ →</button>`:''}<button class="btn o" id="back">← Тізім</button></div></div>`}
+function side(){const el=document.getElementById('side'),d=D.find(x=>x.id===sel);el.scrollTop=0;
+ if(!d){const row=x=>`<button class="row ${x.k?'k':''}" data-id="${x.id}"><i>${x.no}</i><span>${esc(x.name)}<small>${esc(x.cat)} · ${esc(x.addr)}</small></span></button>`;
+  el.innerHTML=`<div class="sign k"><small>Сарыкемер · 2026</small><h3>Орынды таңдаңыз</h3></div><div class="lst"><h4>Ғылыми жобаның 8 нысаны</h4>${D.filter(x=>x.k).sort((a,b)=>a.k-b.k).map(row).join('')}<h4>Басқа 24 орын</h4>${D.filter(x=>!x.k).map(row).join('')}</div>`;
+  el.querySelectorAll('.row').forEach(b=>b.onclick=()=>pick(+b.dataset.id,true));return}
+ el.innerHTML=cardHTML(d);document.getElementById('back').onclick=()=>{sel=null;side();render()}}
+function popup(){const p=document.getElementById('pop'),d=D.find(x=>x.id===sel);if(!mob()||!d){p.classList.remove('show');p.innerHTML='';return}
+ p.innerHTML=`<button class="x" aria-label="Жабу">×</button>`+cardHTML(d).replace('<button class="btn o" id="back">← Тізім</button>','');p.classList.add('show');p.querySelector('.x').onclick=()=>{sel=null;popup();render()}}
+function pick(id,fly){sel=id;const d=D.find(x=>x.id===id);if(fly&&has(d)){if(!d.k&&filt==='key')setF('all');if(d.k&&filt==='other')setF('all');flown=true;map.flyTo([d.lat,d.lng],17,{duration:.8});if(!d.k)cluster.zoomToShowLayer(M[id],()=>{})}side();popup();render()}
+function setF(f){filt=f;for(const[id,v] of [['f-all','all'],['f-key','key'],['f-oth','other']])document.getElementById(id).setAttribute('aria-pressed',f===v);render()}
+document.getElementById('f-all').onclick=()=>{setF('all');fit()};
+document.getElementById('f-key').onclick=()=>{setF('key');fit()};
+document.getElementById('f-oth').onclick=()=>{setF('other');fit()};
+render();side();
+const h=/^#s(\d+)$/.exec(location.hash);go(h?(+h[1]-1):0);fit();
+addEventListener('resize',()=>{map.invalidateSize();declutter()});
+addEventListener('hashchange',()=>{const m=/^#s(\d+)$/.exec(location.hash);if(m)go(+m[1]-1)});
+}
+</script>
+</body>
+</html>
