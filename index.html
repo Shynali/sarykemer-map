@@ -170,7 +170,8 @@ function view(v){document.body.classList.toggle('v-map',v==='map');document.body
 document.getElementById('t-map').onclick=()=>view('map');document.getElementById('t-list').onclick=()=>view('list');
 document.body.classList.add('v-map');
 function pick(id,fly){sel=id;const d=D.find(x=>x.id===id);if(fly&&has(d)){if(!d.k&&filt==='key')setF('all');if(d.k&&filt==='other')setF('all');map.flyTo([d.lat,d.lng],17,{duration:.8});if(!d.k)cluster.zoomToShowLayer(M[id],()=>{})}side();render()}
-function setF(f){filt=f;for(const[id,v] of [['f-all','all'],['f-key','key'],['f-oth','other']])document.getElementById(id).setAttribute('aria-pressed',f===v);const cur=D.find(x=>x.id===sel);if(cur&&((f==='key'&&!cur.k)||(f==='other'&&cur.k)))sel=null;side();render()}
+function popupClose(){}
+function setF(f){filt=f;for(const[id,v] of [['f-all','all'],['f-key','key'],['f-oth','other']])document.getElementById(id).setAttribute('aria-pressed',f===v);sel=null;side();popupClose();render()}
 document.getElementById('f-all').onclick=()=>{setF('all');fit()};
 document.getElementById('f-key').onclick=()=>{setF('key');fit()};
 document.getElementById('f-oth').onclick=()=>{setF('other');fit()};
