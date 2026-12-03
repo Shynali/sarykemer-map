@@ -107,7 +107,7 @@ aside{background:#fff;border-left:1px solid var(--line);overflow:auto;min-height
   <div class="stats" id="stats"></div>
   <div class="filters" role="group" aria-label="Сүзгі">
     <button id="f-all" aria-pressed="true">Барлығы</button>
-    <button id="f-key" aria-pressed="false">Ғылыми жоба · 8</button>
+    <button id="f-key" aria-pressed="false">Негізгі орындар · 8</button>
     <button id="f-oth" aria-pressed="false">Басқалары</button>
   </div>
 </header>
@@ -134,7 +134,7 @@ const streets=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZ
 const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:17,attribution:'&copy; Esri, Maxar'});
 streets.addTo(map);
 L.control.layers({'Карта':streets,'Спутник':sat},null,{position:'topright'}).addTo(map);
-const lg=L.control({position:'bottomright'});lg.onAdd=()=>{const d=L.DomUtil.create('div','legend');d.innerHTML='<div><i style="width:22px;height:14px;border-radius:4px;background:#FEC50C;border:2px solid #0B2A3A"></i>1–8 · ғылыми жоба</div><div><i style="width:14px;height:14px;border-radius:50%;background:#00A3C4"></i>9–32 · басқа орындар</div><div><i style="width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #00A3C4"></i>бірнеше орын</div>';return d};lg.addTo(map);
+const lg=L.control({position:'bottomright'});lg.onAdd=()=>{const d=L.DomUtil.create('div','legend');d.innerHTML='<div><i style="width:22px;height:14px;border-radius:4px;background:#FEC50C;border:2px solid #0B2A3A"></i>1–8 · негізгі орындар</div><div><i style="width:14px;height:14px;border-radius:50%;background:#00A3C4"></i>9–32 · басқа орындар</div><div><i style="width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #00A3C4"></i>бірнеше орын</div>';return d};lg.addTo(map);
 
 const keyLayer=L.layerGroup().addTo(map);
 const cluster=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:40,iconCreateFunction:c=>L.divIcon({html:`<div class="clu">${c.getChildCount()}</div>`,className:'',iconSize:[36,36]})}).addTo(map);
@@ -156,9 +156,9 @@ map.on('zoomend',()=>{const z=map.getZoom(),me=document.getElementById('map');me
 
 function side(){const el=document.getElementById('side'),d=D.find(x=>x.id===sel);el.scrollTop=0;
   if(!d){const row=x=>`<button class="row ${x.k?'k':''}" data-id="${x.id}"><i>${x.no}</i><span>${esc(x.name)}<small>${esc(x.cat)} · ${esc(x.addr)}${has(x)?'':' · картада жоқ'}</small></span></button>`;
-    el.innerHTML=`<div class="sign k"><small>Сарыкемер · 2026</small><h2>Орынды таңдаңыз</h2></div><div class="lst"><h3>Ғылыми жобаға енген 8 орын</h3>${D.filter(x=>x.k).map(row).join('')}<h3>Зерттелген басқа орындар</h3>${D.filter(x=>!x.k).map(row).join('')}</div>`;
+    el.innerHTML=`<div class="sign k"><small>Сарыкемер · 2026</small><h2>Орынды таңдаңыз</h2></div><div class="lst"><h3>8 негізгі орын</h3>${D.filter(x=>x.k).map(row).join('')}<h3>Зерттелген басқа орындар</h3>${D.filter(x=>!x.k).map(row).join('')}</div>`;
     el.querySelectorAll('.row').forEach(b=>b.onclick=()=>pick(+b.dataset.id,true));return}
-  el.innerHTML=`<div class="sign ${d.k?'k':''}"><small>${d.k?'Ғылыми жоба нысаны':'Зерттелген орын'} · ${esc(d.cat)}</small><h2>${esc(d.name)}</h2><span class="no">${d.no}</span></div>
+  el.innerHTML=`<div class="sign ${d.k?'k':''}"><small>${d.k?'Негізгі орын':'Зерттелген орын'} · ${esc(d.cat)}</small><h2>${esc(d.name)}</h2><span class="no">${d.no}</span></div>
   ${[1,2,3,4,5,6,7,8].includes(d.k)?`<div class="photo"><img src="photos/${d.k}.jpg?v=2" alt="${esc(d.name)} суреті" onerror="this.parentNode.remove()"><span class="pcr">Фото: 2GIS</span></div>`:''}
   <div class="cb"><div class="mean"><small>Атауының мағынасы</small>${esc(d.mean)}</div>
   <div class="f"><small>Не сатады</small>${esc(d.sells)}</div><div class="f"><small>Мекенжайы</small>${esc(d.addr)}</div>
@@ -174,7 +174,7 @@ function setF(f){filt=f;for(const[id,v] of [['f-all','all'],['f-key','key'],['f-
 document.getElementById('f-all').onclick=()=>{setF('all');fit()};
 document.getElementById('f-key').onclick=()=>{setF('key');fit()};
 document.getElementById('f-oth').onclick=()=>{setF('other');fit()};
-document.getElementById('stats').innerHTML=`<span class="stat"><b>${D.length}</b>ағылшынша атау</span><span class="stat g"><b>8</b>ғылыми жоба</span>`;
+document.getElementById('stats').innerHTML=`<span class="stat"><b>${D.length}</b>ағылшынша атау</span><span class="stat g"><b>8</b>негізгі орын</span>`;
 
 const co=document.getElementById('coord');
 map.on('click',e=>{const t=e.latlng.lat.toFixed(5)+', '+e.latlng.lng.toFixed(5);document.getElementById('ct').textContent=t;co.style.display='flex'});
